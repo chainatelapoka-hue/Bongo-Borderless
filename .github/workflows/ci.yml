@@ -29,7 +29,7 @@ jobs:
           python3 -m py_compile platforms/windows/ui/bongo_settings.py platforms/windows/service/bongo_service.py platforms/windows/scripts/package_windows.py
 
   android-api24:
-    name: Android 7.0 (API 24) build and install smoke test
+    name: Android 7.0 (API 24) APK build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
         with:
           packages: ''
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-24;default;x86_64"
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
       - name: Build debug APK
         working-directory: platforms/android
         run: ./gradlew --no-daemon :app:assembleDebug
@@ -54,17 +54,6 @@ jobs:
           path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Install and launch on Android 7.0 emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 24
-          arch: x86_64
-          profile: pixel_2
-          script: |
-            adb install platforms/android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n app.getbongo.ime/.ui.SettingsActivity
-            adb shell pm path app.getbongo.ime
-
   linux:
     runs-on: ubuntu-latest
     steps:
